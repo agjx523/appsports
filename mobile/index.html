@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>SetProb Model</title>
+<meta name="description" content="Daily win probabilities — Elo, form and edge for every game.">
+<meta name="theme-color" content="#0b1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SetProb">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="dot"></span>SetProb</div>
+    <div class="top-right">
+      <button id="picks-btn" class="pill">Picks <span id="picks-count">0</span></button>
+      <button id="refresh-btn" class="pill primary">⟳ <span id="refresh-label">Refresh</span></button>
+    </div>
+  </header>
+
+  <div class="status-strip" id="status-strip">
+    <span id="nav-date"></span>
+    <span class="sep">·</span>
+    <span id="mode-label">Loading…</span>
+  </div>
+
+  <main id="app">
+    <div class="loading">Warming up the model…</div>
+  </main>
+
+  <nav class="tabbar" id="tabbar">
+    <a href="#cbb" data-tab="cbb"><span class="ic">🏀</span>CBB</a>
+    <a href="#nba" data-tab="nba"><span class="ic">🏀</span>NBA</a>
+    <a href="#nfl" data-tab="nfl"><span class="ic">🏈</span>NFL</a>
+    <a href="#tennis" data-tab="tennis"><span class="ic">🎾</span>Tennis</a>
+    <a href="#alerts" data-tab="alerts" id="tab-alerts"><span class="ic">🔔</span>Alerts</a>
+    <a href="#stats" data-tab="stats"><span class="ic">📊</span>Stats</a>
+  </nav>
+
+  <div class="sheet-overlay" id="sheet-overlay"></div>
+  <section class="sheet" id="picks-sheet">
+    <div class="sheet-head">
+      <h3>My Picks</h3>
+      <button class="x" id="sheet-close">✕</button>
+    </div>
+    <div class="sheet-date" id="sheet-date"></div>
+    <div class="sheet-body" id="sheet-body"></div>
+  </section>
+
+  <div class="progress-overlay" id="progress-overlay">
+    <div class="progress-card">
+      <div class="spinner"></div>
+      <div id="progress-text">Syncing…</div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module" src="app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+    }
+  </script>
+</body>
+</html>
