@@ -458,49 +458,6 @@ const DESCRIPTIONS = {
   tennis: "Win probabilities for every ATP, WTA and Challenger match, powered by a multi-factor statistical model (rolling Elo and recent form).",
 };
 
-/* ------------------------------------------------------- live snapshot */
-
-export function pregameProbFor(g) {
-  const S = state.sports?.[g.sport];
-  if (!S) return 0.5;
-  const p = M.predictGame(g, S.agg, S.elos, S.params || M.SPORT_PARAMS[g.sport], g.sport,
-                          pvFor(g.sport, g.home.id) || pvFor(g.sport, g.away.id) ? {
-                            [g.home.id]: pvFor(g.sport, g.home.id),
-                            [g.away.id]: pvFor(g.sport, g.away.id),
-                          } : null);
-  return p.prob_home;
-}
-
-export function pregameTennis(m) {
-  const T = state.tennis;
-  if (!T) return 0.5;
-  return M.predictTennis(m, T.elos, tennisFormMap(T), T.params || M.SPORT_PARAMS.tennis).prob_p1;
-}
-
-export async function liveSnapshot() {
-  await loadSeedIfEmpty();
-  const today = todayET();
-  const rows = [];
-  for (const sport of ["cbb", "nba", "nfl"]) {
-    const params2 = GROUPS[sport] ? `&groups=${GROUPS[sport]}` : "";
-    const payload = await getJSON(`${ESPN}/${PATHS[sport]}/scoreboard?dates=${today.replaceAll("-", "")}${params2}`);
-    for (const g of parseGames(payload, sport)) {
-      if (g.state !== "in" || g.completed) continue;
-      rows.push({ ...g, pregameHomeProb: pregameProbFor(g) });
-    }
-    await sleep(150);
-  }
-  for (const tour of ["atp", "wta"]) {
-    const payload = await getJSON(`${ESPN}/tennis/${tour}/scoreboard?dates=${today.replaceAll("-", "")}`);
-    for (const m of parseTennis(payload, tour)) {
-      if (m.state !== "in" || m.completed) continue;
-      rows.push({ ...m, pregameP1Prob: pregameTennis(m) });
-    }
-    await sleep(150);
-  }
-  return rows;
-}
-
 /* --------------------------------------------------------- hosted boards */
 
 export async function hostedBoards() {

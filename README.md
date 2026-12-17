@@ -74,13 +74,6 @@ on your iPhone with its own Home Screen icon, stores the model state on the phon
 and updates Elo + probabilities with the ⟳ Refresh button. No App Store, no $99
 developer account, no Mac required.
 
-It also has a **🔔 Alerts tab** — a live close-out monitor that polls live games
-every 30 seconds and fires sound + notifications when a game hits the lock
-criteria (default: ≥94% live win probability, model odds worse than −1000,
-≤5:00 left in the 4th / 2nd half / deciding set — adjustable in the tab). It
-computes in-game win probability from the live score + pregame model drift, and
-lists locks, approaching games, all live games and today's on-deck favorites.
-
 ### Install on your iPhone (2 steps)
 
 **1. Host the `mobile/` folder somewhere with an HTTPS URL.** Two options:

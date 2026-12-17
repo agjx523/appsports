@@ -1,10 +1,10 @@
 /* SetProb mobile service worker — app shell + offline fallback.
    Network-first so code and data updates always reach the device;
    caches everything for offline browsing. */
-const CACHE = "setprob-shell-v3";
+const CACHE = "setprob-shell-v4";
 const SHELL = [
   "./", "./index.html", "./styles.css", "./app.js", "./model.js", "./sync.js",
-  "./liveprob.js", "./manifest.webmanifest", "./icon-180.png", "./icon-512.png",
+  "./manifest.webmanifest", "./icon-180.png", "./icon-512.png",
 ];
 
 self.addEventListener("install", e => {
