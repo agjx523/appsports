@@ -287,7 +287,7 @@ function statsPage() {
         ESPN or Kalshi. Probabilities are estimates — not betting advice.
       </div>
     </div>
-    <div class="footer">SetProb Model · personal build</div>
+    <div class="footer">SetProb Model · personal build · 2026.12.17b</div>
   `;
 }
 
@@ -533,7 +533,7 @@ function alertsPage() {
         on this tab to keep the phone awake while monitoring.
       </div>
     </div>
-    <div class="footer">SetProb Model · personal build</div>
+    <div class="footer">SetProb Model · personal build · 2026.12.17b</div>
   `;
 }
 
@@ -679,6 +679,7 @@ async function doRefresh(forceLive = false) {
   } catch (e) {
     console.error(e);
     toast("Sync failed — check your connection and try again");
+    if (!boards) showBootError();
   } finally {
     overlay.classList.remove("on");
     btn.style.opacity = 1;
@@ -719,11 +720,29 @@ document.addEventListener("DOMContentLoaded", async () => {
   // initial sync: show cached boards instantly if present, then refresh
   try {
     await S.loadSeedIfEmpty();
-  } catch (e) { /* offline without seed */ }
-  const cached = S.buildBoards();
+  } catch (e) { console.warn("seed load failed, will try live sync:", e); }
+  let cached = null;
+  try { cached = S.buildBoards(); } catch (e) { console.warn("cached boards failed:", e); }
   if (cached && S.state?.sports?.cbb) {
     boards = cached;
     render();
   }
   await doRefresh(false);
+  if (!boards) showBootError();
 });
+
+function showBootError() {
+  const app = $("#app");
+  if (!app) return;
+  app.innerHTML = `
+    <div class="panel-card" style="margin:22px 12px;text-align:center">
+      <h3>Couldn't load the model</h3>
+      <div class="sec-sub">The app couldn't reach the data feed — a connection hiccup,
+      or the site data is still uploading. Your picks and settings are safe.</div>
+      <button class="pill primary" id="boot-retry">Try again</button>
+      <div class="sec-sub" style="margin-top:10px">If this keeps happening: close every tab
+      of this app and reopen it once (that clears the old cached copy).</div>
+    </div>`;
+  const b = $("#boot-retry");
+  if (b) b.onclick = () => location.reload();
+}

@@ -45,7 +45,10 @@ export function saveState() {
 
 export async function loadSeedIfEmpty() {
   if (state && state.sports && state.sports.cbb) return false;
-  const seed = await (await fetch("seed.json")).json();
+  let lastErr;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const seed = await (await fetch("seed.json")).json();
   // convert tennis seed (matches+form) to incremental form masses
   const t = seed.tennis || {};
   const formWin = {}, formMass = {};
@@ -64,6 +67,12 @@ export async function loadSeedIfEmpty() {
   state.applied = {};
   saveState();
   return true;
+    } catch (e) {
+      lastErr = e;
+      await sleep(600 * (attempt + 1));
+    }
+  }
+  throw lastErr;
 }
 
 /* ------------------------------------------------------------- utilities */
@@ -410,6 +419,7 @@ function pvFor(sport, tid) {
 /* ----------------------------------------------------------- board build */
 
 export function buildBoards() {
+  if (!state || !state.sports) return null;
   const today = todayET();
   const out = { updated: new Date().toISOString(), mode: "live", boards: {} };
   for (const sport of ["cbb", "nba", "nfl"]) {

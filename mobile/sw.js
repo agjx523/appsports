@@ -1,5 +1,7 @@
-/* SetProb mobile — app shell cache */
-const CACHE = "setprob-shell-v2";
+/* SetProb mobile service worker — app shell + offline fallback.
+   Network-first so code and data updates always reach the device;
+   caches everything for offline browsing. */
+const CACHE = "setprob-shell-v3";
 const SHELL = [
   "./", "./index.html", "./styles.css", "./app.js", "./model.js", "./sync.js",
   "./liveprob.js", "./manifest.webmanifest", "./icon-180.png", "./icon-512.png",
@@ -17,30 +19,18 @@ self.addEventListener("activate", e => {
 });
 
 self.addEventListener("fetch", e => {
-  const url = new URL(e.request.url);
-  if (e.request.method !== "GET") return;
-
-  // seed + published data: network first, cache fallback
-  if (url.pathname.endsWith("seed.json") || url.pathname.includes("/data/")) {
-    e.respondWith(
-      fetch(e.request).then(r => {
-        const copy = r.clone();
-        caches.open(CACHE).then(c => c.put(e.request, copy));
-        return r;
-      }).catch(() => caches.match(e.request))
-    );
-    return;
-  }
-
-  // API calls (ESPN): network only, never cache-error pages
-  if (url.hostname.includes("espn.com") || url.hostname.includes("kalshi.com")) return;
-
-  // app shell: cache first
+  const req = e.request;
+  const url = new URL(req.url);
+  if (req.method !== "GET" || url.origin !== self.location.origin) return;
   e.respondWith(
-    caches.match(e.request).then(hit => hit || fetch(e.request).then(r => {
-      const copy = r.clone();
-      caches.open(CACHE).then(c => c.put(e.request, copy));
-      return r;
-    }))
+    fetch(req).then(res => {
+      if (res && res.ok) {
+        const copy = res.clone();
+        caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
+      }
+      return res;
+    }).catch(() =>
+      caches.match(req).then(hit => hit || new Response("offline", { status: 503 }))
+    )
   );
 });
