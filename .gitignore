@@ -1,0 +1,6 @@
+# Auto-refresh model state that must NOT be committed
+cache/
+__pycache__/
+*.pyc
+refresh.log
+.DS_Store
