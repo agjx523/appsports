@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SetProb — Repair</title>
+<style>
+  body { background: #0b1120; color: #e8eefc; font-family: -apple-system, "SF Pro", system-ui, sans-serif;
+         display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
+  .card { background: #131c31; border: 1px solid #24304d; border-radius: 18px;
+          padding: 32px 26px; max-width: 380px; text-align: center; }
+  h1 { font-size: 20px; margin: 0 0 10px; }
+  p { color: #9db0d0; font-size: 14px; line-height: 1.6; margin: 8px 0; }
+  .ok { color: #23c483; font-weight: 700; }
+  .btn { display: inline-block; margin-top: 16px; padding: 14px 26px; border-radius: 12px;
+         background: #2f6df6; color: #fff; font-weight: 700; font-size: 15px; text-decoration: none; }
+  .btn.secondary { background: #24304d; }
+  .log { font-size: 11px; color: #5c6f8f; margin-top: 14px; font-family: ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>SetProb Repair</h1>
+  <p id="msg">Clearing old stuck files&hellip;</p>
+  <p class="ok" id="done" style="display:none">Clean! Old cache removed.</p>
+  <a class="btn" id="go" href="./mobile/" style="display:none">Open the app &rarr;</a>
+  <a class="btn secondary" id="again" href="#" style="display:none">Run repair again</a>
+  <div class="log" id="log"></div>
+</div>
+<script>
+(async () => {
+  const log = m => { document.getElementById("log").textContent += m + "\n"; };
+  try {
+    // 1. unregister every service worker on this site
+    if (navigator.serviceWorker) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      for (const r of regs) { await r.unregister(); log("unregistered a service worker"); }
+    }
+    // 2. delete every cached file
+    if (window.caches) {
+      const keys = await caches.keys();
+      for (const k of keys) { await caches.delete(k); log("deleted cache: " + k); }
+    }
+    log("done");
+    document.getElementById("msg").textContent = "Old version wiped from this device.";
+    document.getElementById("done").style.display = "block";
+    document.getElementById("go").style.display = "inline-block";
+    document.getElementById("again").style.display = "inline-block";
+    // auto-forward after a moment
+    setTimeout(() => { location.href = "./mobile/"; }, 2500);
+  } catch (e) {
+    document.getElementById("msg").textContent = "Something went wrong: " + e;
+    document.getElementById("again").style.display = "inline-block";
+    document.getElementById("again").onclick = () => location.reload();
+  }
+})();
+</script>
+</body>
+</html>
